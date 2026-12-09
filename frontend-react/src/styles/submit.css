@@ -1,0 +1,559 @@
+/* =========================================================
+   PHOTOJUDGE — PHOTO SUBMISSION & EDITING
+   "Obsidian & Gold Gallery" Modern High-Contrast Theme
+========================================================= */
+
+.submit-page,
+.submission-section {
+    background: #f8fafc;
+    min-height: calc(100vh - 80px);
+    padding: 70px max(5%, calc((100vw - 1240px) / 2)) 100px;
+}
+
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+.submit-header {
+    max-width: 1240px;
+    margin: 0 auto 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 40px;
+}
+
+.submit-header .eyebrow {
+    margin-bottom: 12px;
+}
+
+.submit-header h1 {
+    font-size: var(--heading-lg);
+    line-height: 1;
+    letter-spacing: -2.5px;
+    max-width: 700px;
+    margin-bottom: 18px;
+    color: var(--text-main);
+}
+
+.submit-header h1 em {
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--accent-gold-dark);
+}
+
+.submit-intro {
+    max-width: 650px;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--text-muted);
+}
+
+
+/* =====================================================
+   CONTEST MINI CARD
+===================================================== */
+
+.contest-mini-card {
+    min-width: 280px;
+    padding: 24px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-soft);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.contest-mini-card small {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: var(--accent-gold-dark);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+}
+
+.contest-mini-card strong {
+    display: block;
+    font-size: 1.05rem;
+    color: var(--text-main);
+}
+
+.status-dot {
+    width: 10px;
+    height: 10px;
+    background: var(--success);
+    border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: 0 0 8px var(--success);
+}
+
+
+/* =====================================================
+   MAIN LAYOUT
+===================================================== */
+
+.submission-layout {
+    max-width: 1240px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 40px;
+    align-items: start;
+}
+
+
+/* =====================================================
+   FORM
+===================================================== */
+
+.submission-form,
+.submission-container {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-soft);
+    padding: 45px;
+}
+
+.submission-container {
+    max-width: 680px;
+    margin: 0 auto;
+}
+
+.submission-container h1 {
+    font-size: var(--heading-md);
+    margin-bottom: 8px;
+    letter-spacing: -1px;
+}
+
+.submission-description {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin-bottom: 30px;
+}
+
+.form-section {
+    padding-bottom: 35px;
+    margin-bottom: 35px;
+    border-bottom: 1px solid var(--border);
+}
+
+.section-label {
+    display: flex;
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.section-label > span {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--accent-gold-dark);
+    padding-top: 2px;
+    letter-spacing: 1.5px;
+}
+
+.section-label h2 {
+    font-size: 1.35rem;
+    margin-bottom: 4px;
+    letter-spacing: -0.5px;
+}
+
+.section-label p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+
+/* =====================================================
+   UPLOAD ZONE
+===================================================== */
+
+.upload-zone {
+    position: relative;
+    min-height: 320px;
+    border: 2px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--bg-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    overflow: hidden;
+    transition: border-color var(--transition), background var(--transition), box-shadow var(--transition);
+}
+
+.upload-zone:hover {
+    border-color: var(--accent-gold-dark);
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.12);
+}
+
+.upload-zone.dragover {
+    border-color: var(--accent-gold);
+    background: var(--accent-gold-light);
+}
+
+.upload-zone input {
+    display: none;
+}
+
+.upload-placeholder {
+    text-align: center;
+    padding: 36px 20px;
+}
+
+.upload-icon {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    border: 1px solid var(--border-strong);
+    border-radius: 50%;
+    font-size: 1.6rem;
+    color: var(--accent-gold-dark);
+    box-shadow: var(--shadow-sm);
+}
+
+.upload-placeholder h3 {
+    font-size: 1.2rem;
+    margin-bottom: 6px;
+}
+
+.upload-placeholder p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+}
+
+.upload-placeholder p span {
+    color: var(--text-main);
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+.upload-placeholder small {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+}
+
+
+/* =====================================================
+   IMAGE PREVIEW
+===================================================== */
+
+.preview-wrapper,
+.preview-container {
+    position: absolute;
+    inset: 0;
+    display: none;
+    background: #0f172a;
+}
+
+.preview-wrapper.active,
+.preview-container.active {
+    display: block;
+}
+
+.image-preview,
+.preview-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.preview-overlay {
+    position: absolute;
+    bottom: 16px;
+    right: 16px;
+    padding: 8px 16px;
+    background: rgba(15, 23, 42, 0.85);
+    backdrop-filter: blur(8px);
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.upload-zone:hover .preview-overlay {
+    opacity: 1;
+}
+
+
+/* =====================================================
+   CHARACTER COUNT
+===================================================== */
+
+.character-count {
+    position: absolute;
+    right: 14px;
+    bottom: 10px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+
+/* =====================================================
+   CRITERIA ROW
+===================================================== */
+
+.criteria-info {
+    padding: 24px 0;
+    margin-bottom: 30px;
+    border-bottom: 1px solid var(--border);
+}
+
+.criteria-title {
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--accent-gold-dark);
+    margin-bottom: 16px;
+    text-transform: uppercase;
+}
+
+.criteria-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.criteria-row div {
+    padding: 18px;
+    background: var(--bg-soft);
+    border-radius: var(--radius-sm);
+    border-left: 3px solid var(--accent-gold);
+}
+
+.criteria-row strong {
+    display: block;
+    font-size: 1.6rem;
+    color: var(--text-main);
+    margin-bottom: 2px;
+    letter-spacing: -0.5px;
+}
+
+.criteria-row span {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+
+/* =====================================================
+   SUBMIT ACTIONS
+===================================================== */
+
+.submit-actions {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.submit-btn {
+    border: none;
+    padding: 16px 28px;
+    background: var(--bg-dark);
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 800;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.2);
+    transition: transform var(--transition), background var(--transition), box-shadow var(--transition);
+}
+
+.submit-btn:hover {
+    background: var(--accent-gold-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(217, 119, 6, 0.35);
+}
+
+.submit-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.privacy-note {
+    max-width: 260px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
+
+/* =====================================================
+   MESSAGES & ERRORS
+===================================================== */
+
+.form-message {
+    margin-top: 20px;
+    padding: 16px;
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    font-weight: 600;
+    display: none;
+}
+
+.form-message.success {
+    display: block;
+    background: var(--success-bg);
+    border: 1px solid var(--success-border);
+    color: #065f46;
+}
+
+.form-message.error {
+    display: block;
+    background: var(--danger-bg);
+    border: 1px solid var(--danger-border);
+    color: #991b1b;
+}
+
+.field-error {
+    margin-top: 8px;
+    color: var(--danger);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+
+/* =====================================================
+   SIDEBAR
+===================================================== */
+
+.submission-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    position: sticky;
+    top: 90px;
+}
+
+.sidebar-card,
+.fairness-card {
+    padding: 32px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-soft);
+}
+
+.sidebar-card h3,
+.fairness-card h3 {
+    font-size: 1.35rem;
+    margin-bottom: 24px;
+    letter-spacing: -0.5px;
+}
+
+.sidebar-card ul {
+    list-style: none;
+}
+
+.sidebar-card li {
+    padding: 14px 0;
+    border-top: 1px solid var(--border);
+    font-size: 0.88rem;
+    display: flex;
+    gap: 14px;
+    color: var(--text-secondary);
+}
+
+.sidebar-card li span {
+    color: var(--accent-gold-dark);
+    font-size: 0.75rem;
+    font-weight: 800;
+}
+
+.fairness-card {
+    background: linear-gradient(145deg, #0f172a, #1e293b);
+    color: #ffffff;
+    border-color: var(--accent-gold-dark);
+}
+
+.fairness-card h3 {
+    color: #ffffff;
+}
+
+.fairness-card p:last-child {
+    color: #cbd5e1;
+    font-size: 0.88rem;
+    line-height: 1.65;
+}
+
+.fairness-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    margin-bottom: 20px;
+    background: rgba(245, 158, 11, 0.15);
+    border: 1px solid var(--accent-gold);
+    border-radius: 50%;
+    color: var(--accent-gold);
+    font-size: 1.1rem;
+}
+
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 1050px) {
+    .submission-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .submission-sidebar {
+        position: static;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 750px) {
+    .submit-page,
+    .submission-section {
+        padding: 45px 5% 70px;
+    }
+
+    .submit-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .submission-form,
+    .submission-container {
+        padding: 28px 20px;
+    }
+
+    .submission-sidebar {
+        grid-template-columns: 1fr;
+    }
+
+    .criteria-row {
+        grid-template-columns: 1fr;
+    }
+
+    .submit-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
