@@ -18,6 +18,8 @@ function LeaderboardPage() {
         rankings: []
     });
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+    const [reloadKey, setReloadKey] = useState(0);
 
     useEffect(() => {
         async function loadContests() {
@@ -37,6 +39,7 @@ function LeaderboardPage() {
     useEffect(() => {
         async function loadLeaderboard() {
             setLoading(true);
+            setError("");
             const res = await LeaderboardAPI.get(contestFilter);
             if (res.ok && res.data) {
                 setData({
@@ -47,11 +50,23 @@ function LeaderboardPage() {
                     podium: res.data.podium || [],
                     rankings: res.data.rankings || []
                 });
+            } else {
+                setError(
+                    res.data?.message || "Unable to load the leaderboard."
+                );
+                setData({
+                    totalEntries: 0,
+                    totalRanked: 0,
+                    totalJudges: 0,
+                    overallMean: 0,
+                    podium: [],
+                    rankings: []
+                });
             }
             setLoading(false);
         }
         loadLeaderboard();
-    }, [contestFilter]);
+    }, [contestFilter, reloadKey]);
 
     function handleContestChange(e) {
         const value = e.target.value;
@@ -88,7 +103,12 @@ function LeaderboardPage() {
             : podiumItems;
 
     const totalRanked = data.totalRanked || rankings.length;
-    const totalJudges = data.totalJudges || (data.overallMean ? 3 : 0);
+    const totalJudges = data.totalJudges || 0;
+
+    function formatScore(value) {
+        const num = Number(value);
+        return Number.isFinite(num) ? num.toFixed(2) : "—";
+    }
 
     return (
         <main className="leaderboard-page">
@@ -193,7 +213,7 @@ function LeaderboardPage() {
 
                                         <div className="final-score">
                                             <span className="final-score-number">
-                                                {Number(item.finalScore).toFixed(2)}
+                                                {formatScore(item.finalScore)}
                                             </span>
                                             <span className="final-score-label">
                                                 / 10
@@ -300,7 +320,12 @@ function LeaderboardPage() {
                             </select>
                         </div>
 
-                        <div id="leaderboardStatus" className="leaderboard-status">
+                        <div
+                            id="leaderboardStatus"
+                            className="leaderboard-status"
+                            role="status"
+                            aria-live="polite"
+                        >
                             {loading
                                 ? "Calculating normalized rankings..."
                                 : totalRanked > 0
@@ -313,9 +338,31 @@ function LeaderboardPage() {
                 </div>
 
                 {loading ? (
-                    <p style={{ textAlign: "center", padding: "40px" }}>
-                        Calculating normalized rankings...
-                    </p>
+                    <div
+                        className="leaderboard-skeleton"
+                        aria-hidden="true"
+                    >
+                        {[0, 1, 2, 3].map((row) => (
+                            <div key={row} className="skeleton-row" />
+                        ))}
+                    </div>
+                ) : error ? (
+                    <div
+                        id="leaderboardError"
+                        className="empty-leaderboard"
+                        style={{ display: "block" }}
+                    >
+                        <div className="empty-icon">⚠</div>
+                        <h2>Couldn&apos;t load the leaderboard</h2>
+                        <p>{error}</p>
+                        <button
+                            type="button"
+                            className="btn primary-btn"
+                            onClick={() => setReloadKey((key) => key + 1)}
+                        >
+                            Try Again
+                        </button>
+                    </div>
                 ) : rankings.length === 0 ? (
                     <div
                         id="emptyLeaderboard"
@@ -406,7 +453,7 @@ function LeaderboardPage() {
 
                                     <div className="ranking-score">
                                         <span className="ranking-score-number">
-                                            {Number(item.finalScore).toFixed(2)}
+                                            {formatScore(item.finalScore)}
                                         </span>
                                         <span className="ranking-score-label">
                                             Normalized / 10

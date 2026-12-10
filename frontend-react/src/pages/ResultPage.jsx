@@ -3,6 +3,8 @@ import { Link, useParams } from "react-router-dom";
 import { LeaderboardAPI } from "../api";
 import "../styles/result.css";
 
+const TOTAL_JURORS = 3;
+
 function ResultPage() {
     const { id } = useParams();
     const [result, setResult] = useState(null);
@@ -27,7 +29,11 @@ function ResultPage() {
         return (
             <main className="result-page">
                 <div id="resultContainer">
-                    <p className="loading-message">Loading evaluation...</p>
+                    <div className="result-skeleton" aria-hidden="true">
+                        <div className="skeleton-block skeleton-hero" />
+                        <div className="skeleton-block skeleton-photo" />
+                        <div className="skeleton-block skeleton-lines" />
+                    </div>
                 </div>
                 <Link to="/my-entries" className="back-link">
                     ← Back to My Entries
@@ -85,6 +91,11 @@ function ResultPage() {
             ? Number(finalScore).toFixed(2)
             : Number(entry.finalScore || 0).toFixed(2);
     const rankDisplay = entry.rank ? `#${entry.rank}` : "Official";
+    const submittedDate = entry.createdAt ? new Date(entry.createdAt) : null;
+    const submittedLabel =
+        submittedDate && !Number.isNaN(submittedDate.getTime())
+            ? submittedDate.toLocaleDateString()
+            : "an earlier date";
 
     return (
         <main className="result-page">
@@ -116,7 +127,8 @@ function ResultPage() {
                     <div className="judges-complete">
                         <span>EVALUATIONS</span>
                         <strong>
-                            {result.scoresCount || scores.length}/3 JURORS
+                            {result.scoresCount || scores.length}/{TOTAL_JURORS}{" "}
+                            JURORS
                         </strong>
                     </div>
                 </section>
@@ -130,23 +142,12 @@ function ResultPage() {
                     <div className="result-story">
                         <p className="eyebrow">ABOUT THE ENTRY</p>
                         <h2>{entry.title}</h2>
-                        <p>{entry.description}</p>
-                        <div
-                            style={{
-                                marginTop: "18px",
-                                paddingTop: "14px",
-                                borderTop: "1px solid var(--border)"
-                            }}
-                        >
-                            <p
-                                style={{
-                                    fontSize: "0.85rem",
-                                    color: "var(--text-muted)"
-                                }}
-                            >
-                                Submitted on{" "}
-                                {new Date(entry.createdAt).toLocaleDateString()}
-                            </p>
+                        <p>
+                            {entry.description ||
+                                "No description was provided for this entry."}
+                        </p>
+                        <div className="result-submitted">
+                            <p>Submitted on {submittedLabel}</p>
                         </div>
                     </div>
                 </section>
@@ -202,59 +203,32 @@ function ResultPage() {
                         </div>
                     </div>
 
-                    <div
-                        style={{
-                            marginTop: "25px",
-                            paddingTop: "15px",
-                            borderTop: "1px solid #e2e8f0"
-                        }}
-                    >
-                        <span
-                            style={{
-                                fontSize: "12px",
-                                fontWeight: 600,
-                                color: "#64748b",
-                                textTransform: "uppercase",
-                                letterSpacing: "0.5px"
-                            }}
-                        >
+                    <div className="result-jurors">
+                        <span className="result-jurors-label">
                             Evaluated By Official Jury:
                         </span>
-                        <div
-                            style={{
-                                marginTop: "8px",
-                                display: "flex",
-                                flexWrap: "wrap",
-                                gap: "8px"
-                            }}
-                        >
+                        <div className="juror-chips">
                             {scores.length > 0 ? (
-                                scores.map((s) => (
+                                scores.map((s, index) => (
                                     <span
-                                        key={s._id}
-                                        style={{
-                                            padding: "5px 12px",
-                                            background: "#f1f5f9",
-                                            border: "1px solid #e2e8f0",
-                                            borderRadius: "4px",
-                                            fontSize: "13px",
-                                            color: "#334155",
-                                            fontWeight: 500
-                                        }}
+                                        key={
+                                            s.judgeId ||
+                                            s.judgeName ||
+                                            `juror-${index}`
+                                        }
+                                        className="juror-chip"
                                     >
                                         ✓ {s.judgeName || "Official Juror"} (Score:{" "}
                                         {Number(
-                                            s.rawWeightedScore ||
-                                                s.weightedScore ||
+                                            s.rawWeightedScore ??
+                                                s.weightedScore ??
                                                 0
                                         ).toFixed(2)}
                                         )
                                     </span>
                                 ))
                             ) : (
-                                <span
-                                    style={{ color: "#94a3b8", fontSize: "13px" }}
-                                >
+                                <span className="juror-chip juror-chip-empty">
                                     Pending evaluations
                                 </span>
                             )}
