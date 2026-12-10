@@ -3,6 +3,8 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { ContestsAPI, EntriesAPI, ScoresAPI } from "../api";
 import "../styles/score.css";
 
+const TOTAL_JUDGES = 3;
+
 function ScorePage({ currentUser }) {
     const { entryId } = useParams();
     const navigate = useNavigate();
@@ -58,6 +60,13 @@ function ScorePage({ currentUser }) {
         theme * (themeWeight / 100)
     ).toFixed(2);
 
+    function resetScores() {
+        setCreativity(5);
+        setTechnical(5);
+        setTheme(5);
+        setMessage({ text: "", isError: false });
+    }
+
     async function handleSubmit() {
         if (!entry) return;
         setSubmitting(true);
@@ -89,7 +98,7 @@ function ScorePage({ currentUser }) {
         return (
             <main className="score-page">
                 <div className="score-container">
-                    <p style={{ textAlign: "center", padding: "60px" }}>
+                    <p className="score-loading">
                         Loading evaluation console...
                     </p>
                 </div>
@@ -100,16 +109,9 @@ function ScorePage({ currentUser }) {
     if (!entry) {
         return (
             <main className="score-page">
-                <div
-                    className="score-container"
-                    style={{ textAlign: "center", padding: "60px" }}
-                >
+                <div className="score-container score-not-found">
                     <h2>Photograph not found</h2>
-                    <Link
-                        to="/judge"
-                        className="btn primary-btn"
-                        style={{ marginTop: "16px", display: "inline-block" }}
-                    >
+                    <Link to="/judge" className="btn primary-btn">
                         Back to Judge Dashboard
                     </Link>
                 </div>
@@ -149,13 +151,7 @@ function ScorePage({ currentUser }) {
                             </strong>
                             <span
                                 id="currentJudgeTitle"
-                                style={{
-                                    display: "block",
-                                    fontSize: "13px",
-                                    color: "#64748b",
-                                    fontWeight: 500,
-                                    marginTop: "2px"
-                                }}
+                                className="judge-identity-title"
                             >
                                 {currentUser?.specialization ||
                                     "Official Contest Judge"}
@@ -186,7 +182,8 @@ function ScorePage({ currentUser }) {
                                 </span>
                             </p>
                             <p id="scoreDescription" className="photo-description">
-                                {entry.description}
+                                {entry.description ||
+                                    "No description provided for this entry."}
                             </p>
                         </div>
                     </div>
@@ -215,6 +212,7 @@ function ScorePage({ currentUser }) {
                             <input
                                 type="range"
                                 id="creativity"
+                                aria-label="Creativity score"
                                 min="0"
                                 max="10"
                                 step="1"
@@ -241,6 +239,7 @@ function ScorePage({ currentUser }) {
                             <input
                                 type="range"
                                 id="technical"
+                                aria-label="Technical quality score"
                                 min="0"
                                 max="10"
                                 step="1"
@@ -267,6 +266,7 @@ function ScorePage({ currentUser }) {
                             <input
                                 type="range"
                                 id="theme"
+                                aria-label="Theme fit score"
                                 min="0"
                                 max="10"
                                 step="1"
@@ -280,6 +280,16 @@ function ScorePage({ currentUser }) {
                             </div>
                         </div>
 
+                        <div className="scoring-actions">
+                            <button
+                                type="button"
+                                className="reset-scores-btn"
+                                onClick={resetScores}
+                            >
+                                Reset all criteria to 5
+                            </button>
+                        </div>
+
                         {/* FINAL SCORE */}
                         <div className="final-score-box">
                             <div>
@@ -291,8 +301,9 @@ function ScorePage({ currentUser }) {
                         </div>
 
                         {/* SUBMISSION STATUS */}
-                        <div id="scoreStatus" className="score-status">
-                            Judges completed: {entry.judgesCompleted || 0} / 3
+                        <div id="scoreStatus" className="score-progress-note">
+                            Judges completed: {entry.judgesCompleted || 0} /{" "}
+                            {TOTAL_JUDGES}
                         </div>
 
                         {message.text && (

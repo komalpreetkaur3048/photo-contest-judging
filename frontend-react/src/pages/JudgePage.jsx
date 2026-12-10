@@ -1,9 +1,15 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { EntriesAPI, ScoresAPI } from "../api";
 import "../styles/judge.css";
 
 const TOTAL_JUDGES = 3;
+
+const FILTERS = [
+    { key: "all", label: "All" },
+    { key: "pending", label: "Pending" },
+    { key: "completed", label: "Completed" }
+];
 
 function JudgePage({ currentUser }) {
     const navigate = useNavigate();
@@ -11,6 +17,9 @@ function JudgePage({ currentUser }) {
     const [myScoredIds, setMyScoredIds] = useState(new Set());
     const [allScores, setAllScores] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+    const [reloadKey, setReloadKey] = useState(0);
+    const [filter, setFilter] = useState("all");
 
     useEffect(() => {
         if (!currentUser) {
@@ -24,6 +33,7 @@ function JudgePage({ currentUser }) {
 
         async function loadJudgeData() {
             setLoading(true);
+            setError("");
             const [entriesRes, scoresRes] = await Promise.all([
                 EntriesAPI.getAll(),
                 ScoresAPI.getAll()
@@ -31,7 +41,13 @@ function JudgePage({ currentUser }) {
 
             if (entriesRes.ok && entriesRes.data.entries) {
                 setEntries(entriesRes.data.entries);
+            } else {
+                setError(
+                    entriesRes.data?.message ||
+                        "Could not load submissions for review."
+                );
             }
+
             if (scoresRes.ok && scoresRes.data.scores) {
                 setAllScores(scoresRes.data.scores);
                 const myId = String(currentUser._id || currentUser.id);
@@ -46,7 +62,55 @@ function JudgePage({ currentUser }) {
         }
 
         loadJudgeData();
-    }, [currentUser, navigate]);
+    }, [currentUser, navigate, reloadKey]);
+
+    // Enrich each entry with judging progress so it can be reused by the
+    // stats bar, the filter tabs and the card list.
+    const enrichedEntries = useMemo(() => {
+        return entries.map((entry) => {
+            const entryId = String(entry._id || entry.id);
+            const uniqueJudges = new Set(
+                allScores
+                    .filter((s) => String(s.entryId) === entryId)
+                    .map((s) => String(s.judgeId))
+            );
+            const completedCount = Math.min(
+                Math.max(
+                    uniqueJudges.size,
+                    Number(entry.judgesCompleted || 0)
+                ),
+                TOTAL_JUDGES
+            );
+            const isComplete =
+                completedCount >= TOTAL_JUDGES ||
+                entry.judgingStatus === "ranked" ||
+                entry.isRanked === true;
+            const alreadyScored = myScoredIds.has(entryId);
+            const isOwn =
+                String(entry.participantId) ===
+                String(currentUser?._id || currentUser?.id);
+            const percentage = (completedCount / TOTAL_JUDGES) * 100;
+
+            return {
+                entry,
+                entryId,
+                completedCount,
+                isComplete,
+                alreadyScored,
+                isOwn,
+                percentage
+            };
+        });
+    }, [entries, allScores, myScoredIds, currentUser]);
+
+    const completedTotal = enrichedEntries.filter((e) => e.isComplete).length;
+    const pendingTotal = enrichedEntries.length - completedTotal;
+
+    const visibleEntries = enrichedEntries.filter(({ isComplete }) => {
+        if (filter === "pending") return !isComplete;
+        if (filter === "completed") return isComplete;
+        return true;
+    });
 
     return (
         <main className="judge-section">
@@ -67,15 +131,7 @@ function JudgePage({ currentUser }) {
                     <strong id="currentJudgeName">
                         {currentUser?.name || "Judge"}
                     </strong>
-                    <span
-                        id="currentJudgeTitle"
-                        style={{
-                            fontSize: "13px",
-                            color: "#64748b",
-                            marginTop: "2px",
-                            fontWeight: 500
-                        }}
-                    >
+                    <span id="currentJudgeTitle" className="judge-identity-title">
                         {currentUser?.specialization || "Official Contest Judge"}
                     </span>
                 </div>
@@ -84,32 +140,74 @@ function JudgePage({ currentUser }) {
             {/* CONTEST INFORMATION */}
             <section className="judge-info-bar">
                 <div className="info-item">
-                    <span>CONTEST</span>
-                    <strong>Nature Through My Lens</strong>
+                    <span>SUBMISSIONS</span>
+                    <strong>{entries.length}</strong>
                 </div>
 
                 <div className="info-item">
-                    <span>JUDGES REQUIRED</span>
-                    <strong>3</strong>
+                    <span>FULLY EVALUATED</span>
+                    <strong>{completedTotal}</strong>
                 </div>
 
                 <div className="info-item">
-                    <span>CRITERIA</span>
-                    <strong>40% · 30% · 30%</strong>
+                    <span>AWAITING REVIEW</span>
+                    <strong>{pendingTotal}</strong>
                 </div>
             </section>
+
+            {/* FILTERS */}
+            {!loading && entries.length > 0 && (
+                <div
+                    className="judge-filters"
+                    role="tablist"
+                    aria-label="Filter submissions"
+                >
+                    {FILTERS.map((tab) => {
+                        let count = enrichedEntries.length;
+                        if (tab.key === "pending") count = pendingTotal;
+                        if (tab.key === "completed") count = completedTotal;
+                        const isActive = filter === tab.key;
+
+                        return (
+                            <button
+                                key={tab.key}
+                                type="button"
+                                role="tab"
+                                aria-selected={isActive}
+                                className={`filter-tab${
+                                    isActive ? " active" : ""
+                                }`}
+                                onClick={() => setFilter(tab.key)}
+                            >
+                                {tab.label} ({count})
+                            </button>
+                        );
+                    })}
+                </div>
+            )}
 
             {/* ENTRIES */}
             <section>
                 {loading ? (
-                    <div
-                        style={{
-                            textAlign: "center",
-                            padding: "40px",
-                            color: "var(--text-muted)"
-                        }}
-                    >
+                    <div className="judge-loading">
                         Loading submissions for review...
+                    </div>
+                ) : error ? (
+                    <div
+                        id="judgeError"
+                        className="no-judge-entries"
+                        style={{ display: "block" }}
+                    >
+                        <div className="empty-icon">⚠</div>
+                        <h2>Couldn&apos;t load submissions</h2>
+                        <p>{error}</p>
+                        <button
+                            type="button"
+                            className="btn primary-btn"
+                            onClick={() => setReloadKey((key) => key + 1)}
+                        >
+                            Try Again
+                        </button>
                     </div>
                 ) : entries.length === 0 ? (
                     <div
@@ -126,48 +224,47 @@ function JudgePage({ currentUser }) {
                             Submit a Photograph
                         </Link>
                     </div>
+                ) : visibleEntries.length === 0 ? (
+                    <div
+                        id="noFilteredEntries"
+                        className="no-judge-entries"
+                        style={{ display: "block" }}
+                    >
+                        <div className="empty-icon">◇</div>
+                        <h2>Nothing to show</h2>
+                        <p>No photographs match the “{filter}” filter.</p>
+                    </div>
                 ) : (
                     <div
                         id="judgeEntriesContainer"
                         className="judge-entries-container"
                     >
-                        {entries.map((entry) => {
-                            const entryId = String(entry._id || entry.id);
-                            const uniqueJudges = new Set(
-                                allScores
-                                    .filter((s) => String(s.entryId) === entryId)
-                                    .map((s) => String(s.judgeId))
-                            );
-                            const completedCount = Math.min(
-                                Math.max(
-                                    uniqueJudges.size,
-                                    Number(entry.judgesCompleted || 0)
-                                ),
-                                TOTAL_JUDGES
-                            );
-                            const isComplete =
-                                completedCount >= TOTAL_JUDGES ||
-                                entry.judgingStatus === "ranked" ||
-                                entry.isRanked === true;
-                            const alreadyScored = myScoredIds.has(entryId);
-                            const isOwn =
-                                String(entry.participantId) ===
-                                String(currentUser?._id || currentUser?.id);
-                            const percentage = (completedCount / TOTAL_JUDGES) * 100;
-
-                            return (
+                        {visibleEntries.map(
+                            ({
+                                entry,
+                                entryId,
+                                completedCount,
+                                isComplete,
+                                alreadyScored,
+                                isOwn,
+                                percentage
+                            }) => (
                                 <article key={entryId} className="judge-card">
                                     <div className="judge-image-wrapper">
                                         <img
                                             src={entry.image}
-                                            alt={entry.title || "Submitted photograph"}
+                                            alt={
+                                                entry.title ||
+                                                "Submitted photograph"
+                                            }
                                         />
                                     </div>
 
                                     <div className="judge-card-content">
                                         <div className="judge-card-top">
                                             <h2>
-                                                {entry.title || "Untitled Photograph"}
+                                                {entry.title ||
+                                                    "Untitled Photograph"}
                                             </h2>
                                             {isComplete ? (
                                                 <span className="judging-status status-complete">
@@ -184,7 +281,8 @@ function JudgePage({ currentUser }) {
                                         <p className="participant-name">
                                             By{" "}
                                             <strong>
-                                                {entry.participantName || "Anonymous"}
+                                                {entry.participantName ||
+                                                    "Anonymous"}
                                             </strong>
                                         </p>
 
@@ -199,96 +297,53 @@ function JudgePage({ currentUser }) {
                                                     Judging Progress
                                                 </span>
                                                 <span className="progress-count">
-                                                    {completedCount}/{TOTAL_JUDGES}
+                                                    {completedCount}/
+                                                    {TOTAL_JUDGES}
                                                 </span>
                                             </div>
                                             <div className="progress-track">
                                                 <div
                                                     className="progress-bar"
-                                                    style={{ width: `${percentage}%` }}
+                                                    style={{
+                                                        width: `${percentage}%`
+                                                    }}
                                                 ></div>
                                             </div>
                                         </div>
 
                                         {isComplete ? (
                                             <>
-                                                <div
-                                                    className="completed-message"
-                                                    style={{
-                                                        background: "#ecfdf5",
-                                                        color: "#065f46",
-                                                        border: "1px solid #a7f3d0",
-                                                        marginBottom: "10px"
-                                                    }}
-                                                >
-                                                    ✓ All 3 judges have evaluated this
-                                                    photo
+                                                <div className="completed-message msg-complete">
+                                                    ✓ All {TOTAL_JUDGES} judges
+                                                    have evaluated this photo
                                                 </div>
-                                                <div
-                                                    style={{
-                                                        display: "flex",
-                                                        gap: "10px",
-                                                        marginTop: "8px"
-                                                    }}
-                                                >
+                                                <div className="judge-actions">
                                                     <Link
                                                         to={`/result/${encodeURIComponent(
                                                             entryId
                                                         )}`}
-                                                        style={{
-                                                            flex: 1,
-                                                            textAlign: "center",
-                                                            padding: "9px 12px",
-                                                            background: "#f1f5f9",
-                                                            color: "#334155",
-                                                            borderRadius: "6px",
-                                                            fontWeight: 700,
-                                                            textDecoration: "none",
-                                                            fontSize: "0.84rem"
-                                                        }}
+                                                        className="judge-action-btn secondary"
                                                     >
                                                         View Evaluation
                                                     </Link>
                                                     <Link
                                                         to="/leaderboard"
-                                                        style={{
-                                                            flex: 1,
-                                                            textAlign: "center",
-                                                            padding: "9px 12px",
-                                                            background: "#0f172a",
-                                                            color: "#fff",
-                                                            borderRadius: "6px",
-                                                            fontWeight: 700,
-                                                            textDecoration: "none",
-                                                            fontSize: "0.84rem"
-                                                        }}
+                                                        className="judge-action-btn primary"
                                                     >
                                                         Leaderboard →
                                                     </Link>
                                                 </div>
                                             </>
                                         ) : isOwn ? (
-                                            <div
-                                                className="completed-message"
-                                                style={{
-                                                    background: "#fef3c7",
-                                                    color: "#92400e",
-                                                    border: "1px solid #fde68a"
-                                                }}
-                                            >
-                                                Your submission (Self-judging disabled)
+                                            <div className="completed-message msg-own">
+                                                Your submission (Self-judging
+                                                disabled)
                                             </div>
                                         ) : alreadyScored ? (
-                                            <div
-                                                className="completed-message"
-                                                style={{
-                                                    background: "#eff6ff",
-                                                    color: "#1e40af",
-                                                    border: "1px solid #bfdbfe"
-                                                }}
-                                            >
-                                                ✓ Your evaluation has been submitted (
-                                                {completedCount}/3 judges)
+                                            <div className="completed-message msg-scored">
+                                                ✓ Your evaluation has been
+                                                submitted ({completedCount}/
+                                                {TOTAL_JUDGES} judges)
                                             </div>
                                         ) : (
                                             <Link
@@ -302,8 +357,8 @@ function JudgePage({ currentUser }) {
                                         )}
                                     </div>
                                 </article>
-                            );
-                        })}
+                            )
+                        )}
                     </div>
                 )}
             </section>
