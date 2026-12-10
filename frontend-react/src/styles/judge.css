@@ -423,3 +423,107 @@
         grid-template-columns: 1fr;
     }
 }
+
+
+/* =========================================================
+   LOADING, FILTERS & ACTIONS
+========================================================= */
+
+.judge-loading {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-muted);
+}
+
+.judge-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 32px;
+}
+
+.filter-tab {
+    padding: 9px 18px;
+    background: #ffffff;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-full);
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background var(--transition), color var(--transition), border-color var(--transition);
+}
+
+.filter-tab:hover {
+    border-color: var(--accent-gold-dark);
+    color: var(--accent-gold-dark);
+}
+
+.filter-tab.active {
+    background: var(--bg-dark);
+    border-color: var(--bg-dark);
+    color: #ffffff;
+}
+
+.judge-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.judge-action-btn {
+    flex: 1;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    transition: background var(--transition), color var(--transition);
+}
+
+.judge-action-btn.secondary {
+    background: var(--bg-soft);
+    color: var(--text-secondary);
+}
+
+.judge-action-btn.secondary:hover {
+    background: var(--border);
+}
+
+.judge-action-btn.primary {
+    background: var(--bg-dark);
+    color: #ffffff;
+}
+
+.judge-action-btn.primary:hover {
+    background: var(--accent-gold-dark);
+}
+
+
+/* =========================================================
+   MESSAGE VARIANTS
+========================================================= */
+
+.completed-message.msg-complete {
+    margin-bottom: 10px;
+}
+
+.completed-message.msg-own {
+    background: var(--warning-bg);
+    color: #92400e;
+    border-color: var(--warning-border);
+}
+
+.completed-message.msg-scored {
+    background: var(--accent-indigo-light);
+    color: #1e40af;
+    border-color: #bfdbfe;
+}
+
+@media (max-width: 650px) {
+    .filter-tab {
+        flex: 1;
+        text-align: center;
+    }
+}

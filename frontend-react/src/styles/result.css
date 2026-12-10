@@ -494,3 +494,104 @@
         width: 100%;
     }
 }
+
+
+/* ==========================================
+   SUBMITTED DATE
+========================================== */
+
+.result-submitted {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+}
+
+.result-submitted p {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+
+/* ==========================================
+   JURY CHIPS
+========================================== */
+
+.result-jurors {
+    margin-top: 25px;
+    padding-top: 15px;
+    border-top: 1px solid var(--border);
+}
+
+.result-jurors-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.juror-chips {
+    margin-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.juror-chip {
+    padding: 5px 12px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.juror-chip-empty {
+    color: var(--text-light-muted);
+}
+
+
+/* ==========================================
+   SKELETON LOADING STATE
+========================================== */
+
+.result-skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.skeleton-block {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 50%, #eef2f7 75%);
+    background-size: 200% 100%;
+    animation: skeletonShimmer 1.4s ease infinite;
+}
+
+.skeleton-hero {
+    height: 180px;
+}
+
+.skeleton-photo {
+    height: 380px;
+}
+
+.skeleton-lines {
+    height: 220px;
+}
+
+@media (max-width: 600px) {
+    .skeleton-hero {
+        height: 130px;
+    }
+
+    .skeleton-photo {
+        height: 240px;
+    }
+
+    .skeleton-lines {
+        height: 180px;
+    }
+}

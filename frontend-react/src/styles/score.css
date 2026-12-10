@@ -440,3 +440,57 @@
         padding: 22px;
     }
 }
+
+
+/* =========================================================
+   LOADING, EMPTY & SCORING ACTIONS
+========================================================= */
+
+.score-loading {
+    text-align: center;
+    padding: 60px;
+    color: var(--text-muted);
+}
+
+.score-not-found {
+    text-align: center;
+    padding: 60px;
+}
+
+.score-not-found .btn {
+    margin-top: 16px;
+    display: inline-flex;
+}
+
+.scoring-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.reset-scores-btn {
+    padding: 8px 16px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background var(--transition), color var(--transition), border-color var(--transition);
+}
+
+.reset-scores-btn:hover {
+    background: #ffffff;
+    border-color: var(--accent-gold-dark);
+    color: var(--accent-gold-dark);
+}
+
+.score-progress-note {
+    padding: 12px 14px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
